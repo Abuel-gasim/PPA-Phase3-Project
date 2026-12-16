@@ -1,4 +1,4 @@
-# Personal Assistant Application (PAA) – Phase 3 Prototype
+# Personal Assistant Application (PAA) – Phase 3
 
 **Course:** Software Engineering (Fall 2026) – Cairo University, FCAI  
 **Teaching Assistant:** Eng. Randa  
