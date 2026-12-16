@@ -25,45 +25,112 @@ classDiagram
         +load_all() dict
         +save_all(data) void
     }
-    class JsonStorage
+    class JsonStorage {
+        -filepath: str
+        +load_all() dict
+        +save_all(data) void
+    }
     IStorage <|.. JsonStorage
 
     class INotifier {
         <<interface>>
-        +schedule_reminder(event) str
-        +send_alert(user, msg) str
+        +notify(message) void
     }
-    class NotificationService
-    INotifier <|.. NotificationService
+    class ConsoleNotifier {
+        +notify(message) void
+    }
+    INotifier <|.. ConsoleNotifier
+
+    class User {
+        -user_id: int
+        -name: str
+        -email: str
+        -password_hash: str
+        -failed_attempts: int
+        -is_locked: bool
+        +verify_password(raw) bool
+    }
 
     class ScheduleItem {
         <<abstract>>
-        +validate()* bool
-        +get_details()* str
-        +to_dict()* dict
+        #item_id: int
+        #title: str
+        #description: str
+        +display_summary()* str
     }
-    class Appointment
-    class Task
+    class Appointment {
+        -date: str
+        -start_time: str
+        -end_time: str
+        -location: str
+        +overlaps_with(other) bool
+        +display_summary() str
+    }
+    class Task {
+        -due_date: str
+        -priority: str
+        -status: str
+        +display_summary() str
+    }
     ScheduleItem <|-- Appointment
     ScheduleItem <|-- Task
 
-    class ConsoleView
+    class Goal {
+        -goal_id: int
+        -title: str
+        -target_date: str
+        -progress: int
+        -status: str
+        +update_progress(pct) void
+    }
+    class Event {
+        -event_id: int
+        -title: str
+        -event_type: str
+        -date: str
+        -time: str
+        -reminder: str
+    }
+    class Budget {
+        -category: str
+        -period: str
+        -limit: float
+        -threshold_pct: float
+    }
+    class Expense {
+        -expense_id: int
+        -amount: float
+        -category: str
+        -date: str
+        -note: str
+    }
+
     class Controllers
+    class ConsoleView
+
     ConsoleView --> Controllers
     Controllers --> IStorage
     Controllers --> INotifier
-    Controllers --> ScheduleItem```
+    Controllers --> User
+    Controllers --> ScheduleItem
+    Controllers --> Goal
+    Controllers --> Event
+    Controllers --> Budget
+    Controllers --> Expense
+```
 
 ---
 
 ## Manual Testing Checklist
-| Test | Feature Tested | Expected Result | Status |
-|------|---------------|-----------------|--------|
-| MT1 | Register, login & 5 wrong passwords (FR1) | Password hashed in JSON; account locks after 5th failed attempt | PASS |
-| MT2 | Overlapping appointments (FR2) | Displays `Schedule Conflict Warning` and asks to confirm or cancel | PASS |
-| MT3 | Past-due task & combined schedule view (FR2) | Auto-marked `Overdue`; polymorphic list displays appointments & tasks | PASS |
-| MT4 | Goal progress 0% → 50% → 100% (FR3) | Status transitions automatically: `NotStarted` → `Active` → `Completed` | PASS |
-| MT5 | Event with reminder enabled (FR4) | Saves event and prints `[REMINDER SCHEDULED]` | PASS |
-| MT6 | 1,000 EGP Food budget + 850 EGP expense (FR5) | Remaining `150.00 EGP` and immediate `BUDGET WARNING` (85%) | PASS |
-| MT7 | Dashboard filter by period & category (FR6) | Displays matching appointments, tasks, goals, events, and budgets | PASS |
-| MT8 | Cancel item deletion (NFR4) | Prompts `(y/n)` and keeps item intact on `n` | PASS |
+
+| Test Case | Scenario | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| **MT-01** | Register & Login (`FR1`) | Account created; dashboard loads after valid login | Pass |
+| **MT-02** | 5 Failed Logins (`FR1`) | Account locked after 5 consecutive wrong passwords | Pass |
+| **MT-03** | Appointment Overlap (`FR2`) | Schedule conflict warning displayed before saving | Pass |
+| **MT-04** | Past-Due Task (`FR2`) | Task automatically marked as `Overdue` | Pass |
+| **MT-05** | Goal Progress (`FR3`) | Status updates to `Active` (50%) then `Completed` (100%) | Pass |
+| **MT-06** | Event Reminder (`FR4`) | Event saved with scheduled reminder notification | Pass |
+| **MT-07** | Budget Alerts (`FR5`) | Warning at >=80% and exceeded alert at >100% | Pass |
+| **MT-08** | Dashboard Filter (`FR6`) | Summary filtered accurately by period and category | Pass |
+| **MT-09** | Delete Confirmation (`NFR4`) | Prompt asks `(y/n)` before deleting any record | Pass |
