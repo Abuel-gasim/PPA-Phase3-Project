@@ -53,6 +53,7 @@ classDiagram
     Controllers --> IStorage
     Controllers --> INotifier
     Controllers --> ScheduleItem
+'''
 
 ---
 
