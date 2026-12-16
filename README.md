@@ -52,8 +52,7 @@ classDiagram
     ConsoleView --> Controllers
     Controllers --> IStorage
     Controllers --> INotifier
-    Controllers --> ScheduleItem
-'''
+    Controllers --> ScheduleItem'''
 
 ---
 
